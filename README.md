@@ -168,7 +168,18 @@ Each query function in `queries.py` includes inline comments explaining the exac
 
 ## Queries - Allaa's Contribution (Q5-Q8)
 
-*[Allaa - replace this section with a short description of your query logic once implemented: Q5 (maintenance by priority), Q6 (duplicate lease detection), Q7 (maintenance history), Q8 (staff workload)]*
+All four queries follow the same explicit `INNER JOIN` / `LEFT JOIN` convention used in Q1–Q4, and reuse the shared `print_header()` / `print_table()` helpers so output stays visually consistent across the whole file.
+
+| Query | Description | Join Pattern |
+|---|---|---|
+| **Q5** | Counts open/in-progress maintenance requests per property, grouped by priority | `maintenance_requests → units → properties` (INNER JOIN - every request belongs to a real unit and property). Sorted High → Medium → Low via a `CASE` expression, since alphabetical order doesn't match urgency. |
+| **Q6** | Detects residents with more than one active lease (BUG-11) | `leases → residents` (INNER JOIN), filtered to `status = 'Active'`, `GROUP BY resident_id HAVING COUNT(*) > 1`. Correctly surfaces the seeded duplicate lease for Omar Hassan on unit A-101. |
+| **Q7** | Full maintenance history for a given unit, newest first | `maintenance_requests → staff` (LEFT JOIN, not INNER - `staff_id` is nullable, since a request can be unassigned or a staff member can be deleted via `ON DELETE SET NULL`). Defaults to `unit_id = 1` (A-101) but accepts an optional argument for any unit. `COALESCE(s.name, 'Unassigned')` avoids blank cells in the output. |
+| **Q8** | Staff members and how many maintenance requests each is assigned | `staff → maintenance_requests` (LEFT JOIN so staff with zero assignments, e.g. Property Managers or Admins, still appear). Uses `COUNT(m.id)` rather than `COUNT(*)`, since `COUNT(*)` would incorrectly count 1 for every staff row even with no matching request. |
+
+### Output formatting
+
+Q5–Q8 stick to the existing `print_header()` / `print_table()` pattern rather than introducing a second style, so the whole terminal output reads as one consistent report instead of four queries in Asem's style and four in a different one. Null-prone columns (`assigned_staff`, `completed_date`) are handled with `COALESCE` / the table helper's existing `-` fallback so empty results never break column alignment.
 
 ---
 
@@ -178,7 +189,7 @@ Each query function in `queries.py` includes inline comments explaining the exac
 |---|---|
 | **Yusuf** | Designed and implemented the original `schema.py` (all 6 tables, PRAGMA foreign key enforcement, initial constraints) and `seed.py` (realistic UAE property data) |
 | **Asem** | Audited Yusuf's schema against all Week 4 bugs, added 3 missing constraints (BUG-03, BUG-06, BUG-07) with live insert tests to verify they work, added the intentional duplicate lease to `seed.py` for Q6 demonstration, implemented and documented **Q1-Q4** in `queries.py` |
-| **Allaa** | *[Allaa - add a short summary of your Q5–Q8 implementation and any output formatting improvements you made]* |
+| **Allaa** | Implemented and documented **Q5-Q8** in `queries.py` (maintenance-by-priority breakdown, duplicate active lease detection for BUG-11, per-unit maintenance history, staff workload counts), keeping output formatting consistent with Q1-Q4 via the shared `print_header()` / `print_table()` helpers |
 
 ---
 
