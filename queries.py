@@ -2,7 +2,7 @@
 queries.py
 ----------
 Q1 - Q4  : Implemented by Asem Ahmed
-Q5 - Q8  : To be implemented by Allaa Belaiche
+Q5 - Q8  : Implemented by Allaa Belaiche
 
 Run this file directly:  python queries.py
 Requires seed data:      python seed.py  (run first)
